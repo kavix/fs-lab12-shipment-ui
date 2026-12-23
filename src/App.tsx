@@ -13,6 +13,7 @@ const App: React.FC = () => {
         <Routes>
           <Route path="/" element={<ListShipmentComponent />} />
           <Route path="/add-shipment" element={<ShipmentFormComponent />} />
+          <Route path="/update-shipment/:id" element={<ShipmentFormComponent />} />
           <Route path="*" element={<h3 className="text-center text-danger">Page not found</h3>} />
         </Routes>
       </div>
