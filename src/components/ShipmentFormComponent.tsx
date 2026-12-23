@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STATUS_OPTIONS } from '../data/statuses';
+import { addShipment } from '../services/ShipmentService';
 import type { ShipmentInput } from '../types/Shipment';
 
 const ShipmentFormComponent: React.FC = () => {
@@ -18,15 +19,19 @@ const ShipmentFormComponent: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Validation
     if (!formData.senderName.trim() || !formData.receiverName.trim() || !formData.destination.trim()) {
       setErrorMessage('All fields are required!');
       return;
     }
-    console.log(formData);
-    navigate('/');
+    try {
+      await addShipment(formData);
+      navigate('/');
+    } catch (error) {
+      console.error('Failed to add shipment:', error);
+      setErrorMessage('An error occurred while saving the shipment.');
+    }
   };
 
   return (
