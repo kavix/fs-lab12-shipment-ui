@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { STATUS_OPTIONS } from '../data/statuses';
-import { addShipment } from '../services/ShipmentService';
+import { addShipment, getShipmentById, updateShipment } from '../services/ShipmentService';
 import type { ShipmentInput } from '../types/Shipment';
 
 const ShipmentFormComponent: React.FC = () => {
@@ -13,6 +13,27 @@ const ShipmentFormComponent: React.FC = () => {
   });
   const [errorMessage, setErrorMessage] = useState<string>('');
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+
+  useEffect(() => {
+    if (id) {
+      const fetchShipment = async () => {
+        try {
+          const shipment = await getShipmentById(id);
+          setFormData({
+            senderName: shipment.senderName,
+            receiverName: shipment.receiverName,
+            destination: shipment.destination,
+            status: shipment.status,
+          });
+        } catch (error) {
+          console.error('Failed to load shipment:', error);
+          setErrorMessage('Could not load the shipment.');
+        }
+      };
+      fetchShipment();
+    }
+  }, [id]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
@@ -26,17 +47,21 @@ const ShipmentFormComponent: React.FC = () => {
       return;
     }
     try {
-      await addShipment(formData);
+      if (id) {
+        await updateShipment(id, formData);
+      } else {
+        await addShipment(formData);
+      }
       navigate('/');
     } catch (error) {
-      console.error('Failed to add shipment:', error);
+      console.error('Failed to save shipment:', error);
       setErrorMessage('An error occurred while saving the shipment.');
     }
   };
 
   return (
     <div>
-      <h3 className="text-primary text-center">Add Shipment</h3>
+      <h3 className="text-primary text-center">{id ? 'Update Shipment' : 'Add Shipment'}</h3>
       {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
       <form onSubmit={handleSubmit} className="card p-3 shadow">
         <div className="form-group mb-3">
@@ -91,9 +116,14 @@ const ShipmentFormComponent: React.FC = () => {
             ))}
           </select>
         </div>
-        <button type="submit" className="btn btn-primary">
-          Add Shipment
-        </button>
+        <div>
+          <button type="submit" className="btn btn-primary">
+            {id ? 'Update Shipment' : 'Add Shipment'}
+          </button>
+          <button type="button" className="btn btn-secondary ms-2" onClick={() => navigate('/')}>
+            Cancel
+          </button>
+        </div>
       </form>
     </div>
   );
