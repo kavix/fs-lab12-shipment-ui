@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import ListShipmentComponent from './components/ListShipmentComponent';
+import ShipmentFormComponent from './components/ShipmentFormComponent';
 
 const App: React.FC = () => {
   return (
@@ -11,6 +12,7 @@ const App: React.FC = () => {
       <div className="container mt-4 mb-5 pb-5">
         <Routes>
           <Route path="/" element={<ListShipmentComponent />} />
+          <Route path="/add-shipment" element={<ShipmentFormComponent />} />
           <Route path="*" element={<h3 className="text-center text-danger">Page not found</h3>} />
         </Routes>
       </div>

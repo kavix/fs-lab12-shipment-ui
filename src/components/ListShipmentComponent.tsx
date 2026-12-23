@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getShipments } from '../services/ShipmentService';
 import type { Shipment } from '../types/Shipment';
 
@@ -11,6 +12,7 @@ const badgeClass = (status: string): string => {
 const ListShipmentComponent: React.FC = () => {
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchShipments = async () => {
@@ -26,11 +28,18 @@ const ListShipmentComponent: React.FC = () => {
     fetchShipments();
   }, []);
 
+  const handleAddShipment = () => {
+    navigate('/add-shipment');
+  };
+
   return (
     <div>
       <h3 className="text-primary">
         Shipment List <span className="badge bg-secondary">{shipments.length}</span>
       </h3>
+      <button className="btn btn-primary mb-3" onClick={handleAddShipment}>
+        Add Shipment
+      </button>
       {errorMessage && <div className="alert alert-danger">{errorMessage}</div>}
       {shipments.length === 0 && !errorMessage ? (
         <p className="text-muted">No shipments found.</p>
